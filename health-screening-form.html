@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health Screening Registration</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f5f0; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  .card { background: #ffffff; border-radius: 16px; border: 1px solid #e5e5e0; padding: 1.75rem; width: 100%; max-width: 480px; }
+  .form-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; }
+  .logo { width: 40px; height: 40px; border-radius: 10px; background: #dbeafe; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .header-text .title { font-size: 16px; font-weight: 600; color: #111; }
+  .header-text .subtitle { font-size: 13px; color: #666; margin-top: 2px; }
+  .corp-tag { display: inline-flex; align-items: center; gap: 6px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 500; color: #166534; margin-bottom: 1.25rem; width: 100%; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
+  .corp-label { color: #166534; font-weight: 400; font-size: 12px; margin-left: auto; }
+  .progress-bar { height: 3px; background: #f0f0ec; border-radius: 99px; margin-bottom: 1.5rem; }
+  .progress-fill { height: 100%; border-radius: 99px; background: #111; transition: width 0.3s; }
+  .step-label { font-size: 11px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .field-row.full { grid-template-columns: 1fr; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; color: #555; font-weight: 500; }
+  .field input, .field select {
+    padding: 9px 11px; font-size: 14px; border: 1px solid #e0e0da;
+    border-radius: 8px; background: #fff; color: #111;
+    outline: none; transition: border-color 0.15s;
+    font-family: inherit;
+  }
+  .field input:focus, .field select:focus { border-color: #888; }
+  .field input[readonly] { background: #f8f8f5; color: #666; cursor: default; }
+  .btn-primary {
+    background: #111; color: #fff; border: none; padding: 11px 20px;
+    border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer;
+    width: 100%; margin-top: 1rem; font-family: inherit; transition: background 0.15s;
+  }
+  .btn-primary:hover { background: #333; }
+  .btn-primary:disabled { background: #999; cursor: not-allowed; }
+  .btn-secondary {
+    background: transparent; color: #111; border: 1px solid #ddd;
+    padding: 11px 20px; border-radius: 10px; font-size: 14px; font-weight: 500;
+    cursor: pointer; width: 100%; font-family: inherit; transition: background 0.15s;
+  }
+  .btn-secondary:hover { background: #f5f5f0; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 1rem; }
+  .step { display: none; }
+  .step.active { display: block; }
+
+  /* Success */
+  .success { text-align: center; padding: 1rem 0; }
+  .success-icon { width: 56px; height: 56px; border-radius: 50%; background: #f0fdf4; border: 2px solid #bbf7d0; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 24px; }
+  .success h2 { font-size: 18px; font-weight: 600; color: #111; margin-bottom: 6px; }
+  .success p { font-size: 13px; color: #666; margin-bottom: 1.25rem; }
+  .ref-box { background: #f8f8f5; border-radius: 10px; padding: 14px 18px; margin: 0 0 1.25rem; }
+  .ref-label { font-size: 11px; color: #999; margin-bottom: 4px; }
+  .ref-num { font-size: 22px; font-weight: 600; letter-spacing: 0.1em; color: #111; }
+  .divider { border: none; border-top: 1px solid #f0f0ec; margin: 1rem 0; }
+  .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: 13px; }
+  .detail-row span:first-child { color: #666; }
+  .detail-row span:last-child { font-weight: 500; color: #111; text-align: right; max-width: 60%; }
+  .badge { display: inline-block; font-size: 11px; padding: 3px 9px; border-radius: 99px; font-weight: 500; }
+  .badge-success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+  .badge-fail { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  .badge-pending { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+  .note { font-size: 11px; color: #999; margin-top: 0.75rem; }
+
+  /* Spinner */
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #ccc; border-top-color: #111; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 400px) {
+    .field-row { grid-template-columns: 1fr; }
+    body { padding: 1rem 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card" id="form-card">
+  <div class="form-header">
+    <div class="logo">+</div>
+    <div class="header-text">
+      <div class="title">Health Screening Registration</div>
+      <div class="subtitle" id="pkg-display">Loading...</div>
+    </div>
+  </div>
+
+  <div class="corp-tag" id="corp-tag">
+    <span class="dot"></span>
+    <span id="corp-display">Loading...</span>
+    <span class="corp-label">Corporate screening</span>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progress" style="width:50%"></div></div>
+
+  <!-- Step 1 -->
+  <div class="step active" id="step1">
+    <div class="step-label">Step 1 of 2 — Your details</div>
+    <div class="field-row">
+      <div class="field"><label>Full name *</label><input type="text" id="p-name" placeholder="As per NRIC" /></div>
+      <div class="field"><label>NRIC / FIN *</label><input type="text" id="p-nric" placeholder="S1234567A" maxlength="9" /></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Contact number *</label><input type="tel" id="p-phone" placeholder="+65 9xxx xxxx" /></div>
+      <div class="field"><label>Designation *</label><input type="text" id="p-desig" placeholder="e.g. Manager" /></div>
+    </div>
+    <button class="btn-primary" onclick="goStep2()">Continue</button>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step" id="step2">
+    <div class="step-label">Step 2 of 2 — Appointment</div>
+    <div class="field-row">
+      <div class="field"><label>Preferred date *</label><input type="date" id="p-date" /></div>
+      <div class="field"><label>Preferred time</label>
+        <select id="p-time">
+          <option>08:00 - 09:00</option>
+          <option>09:00 - 10:00</option>
+          <option>10:00 - 11:00</option>
+          <option>11:00 - 12:00</option>
+          <option>14:00 - 15:00</option>
+          <option>15:00 - 16:00</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row full">
+      <div class="field"><label>Screening package</label><input type="text" id="p-pkg" readonly /></div>
+    </div>
+    <div class="field-row full">
+      <div class="field"><label>Special requests / allergies</label><input type="text" id="p-notes" placeholder="Optional" /></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goStep1()">Back</button>
+      <button class="btn-primary" id="btn-submit" onclick="submitForm()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Success card -->
+<div class="card" id="success-card" style="display:none;">
+  <div class="success">
+    <div class="success-icon">&#10003;</div>
+    <h2>Registration confirmed</h2>
+    <p>Your appointment has been received.<br>A confirmation will be sent to you shortly.</p>
+    <div class="ref-box">
+      <div class="ref-label">Reference number</div>
+      <div class="ref-num" id="ref-num">—</div>
+    </div>
+    <hr class="divider" />
+    <div class="detail-row"><span>Name</span><span id="s-name">—</span></div>
+    <div class="detail-row"><span>Company</span><span id="s-corp">—</span></div>
+    <div class="detail-row"><span>Package</span><span id="s-pkg">—</span></div>
+    <div class="detail-row"><span>Date &amp; time</span><span id="s-appt">—</span></div>
+    <div class="detail-row"><span>Status</span><span id="s-sync"></span></div>
+    <p class="note" id="s-note"></p>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIGURATION — edit these two values
+// ============================================================
+var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKt1JSYvNVHwpEaAD6yBEIiMHiqDc3Lvp9D1BrVE-ga4gFRRRhJ1lfeBnYdW20feQX/exec";
+// Example:
+// var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfy.../exec";
+// ============================================================
+
+var qrParams = {};
+
+function init() {
+  var params = new URLSearchParams(window.location.search);
+  qrParams = {
+    corp: params.get("corp") || "Walk-in",
+    pkg: params.get("pkg") || "Basic Wellness Screen",
+    loc: params.get("loc") || "",
+    campaign: params.get("campaign") || "",
+    screenDate: params.get("screenDate") || ""
+  };
+  document.getElementById("corp-display").textContent = qrParams.corp;
+  document.getElementById("pkg-display").textContent = qrParams.pkg;
+  document.getElementById("p-pkg").value = qrParams.pkg;
+  if (qrParams.screenDate) {
+    document.getElementById("p-date").value = qrParams.screenDate;
+  }
+}
+
+function goStep2() {
+  var name = document.getElementById("p-name").value.trim();
+  var nric = document.getElementById("p-nric").value.trim();
+  var phone = document.getElementById("p-phone").value.trim();
+  var desig = document.getElementById("p-desig").value.trim();
+  if (!name || !nric || !phone || !desig) {
+    alert("Please fill in all required fields.");
+    return;
+  }
+  document.getElementById("step1").classList.remove("active");
+  document.getElementById("step2").classList.add("active");
+  document.getElementById("progress").style.width = "100%";
+}
+
+function goStep1() {
+  document.getElementById("step2").classList.remove("active");
+  document.getElementById("step1").classList.add("active");
+  document.getElementById("progress").style.width = "50%";
+}
+
+function submitForm() {
+  var date = document.getElementById("p-date").value;
+  if (!date) { alert("Please select a preferred date."); return; }
+
+  var ref = "HS" + Date.now().toString().slice(-7);
+  var payload = {
+    ref: ref,
+    name: document.getElementById("p-name").value,
+    nric: document.getElementById("p-nric").value,
+    phone: document.getElementById("p-phone").value,
+    designation: document.getElementById("p-desig").value,
+    pkg: document.getElementById("p-pkg").value,
+    date: date,
+    time: document.getElementById("p-time").value,
+    notes: document.getElementById("p-notes").value,
+    corp: qrParams.corp,
+    location: qrParams.loc,
+    campaign: qrParams.campaign
+  };
+
+  var btn = document.getElementById("btn-submit");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Submitting...';
+
+  fetch(APPS_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  })
+  .then(function() {
+    showSuccess(ref, payload, true);
+  })
+  .catch(function() {
+    showSuccess(ref, payload, false);
+  });
+}
+
+function showSuccess(ref, payload, synced) {
+  document.getElementById("ref-num").textContent = ref;
+  document.getElementById("s-name").textContent = payload.name;
+  document.getElementById("s-corp").textContent = payload.corp;
+  document.getElementById("s-pkg").textContent = payload.pkg;
+  document.getElementById("s-appt").textContent = payload.date + ", " + payload.time;
+
+  var syncEl = document.getElementById("s-sync");
+  var noteEl = document.getElementById("s-note");
+  if (synced) {
+    syncEl.innerHTML = '<span class="badge badge-success">Synced to Sheets</span>';
+    noteEl.textContent = "Your data has been recorded. The clinic will confirm your appointment.";
+  } else {
+    syncEl.innerHTML = '<span class="badge badge-fail">Sync failed</span>';
+    noteEl.textContent = "Please show this reference number at the clinic counter.";
+  }
+
+  document.getElementById("form-card").style.display = "none";
+  document.getElementById("success-card").style.display = "block";
+}
+
+init();
+</script>
+</body>
+</html>
